@@ -12,6 +12,7 @@ import { RefreshTokenDto } from '../dtos/refresh-token.dto';
 import { GenerateTokensProvider } from './generate-tokens.provider';
 import { UsersService } from '@/users/providers/users.service';
 import { User } from '@/users/entities/user.entity';
+import { TokenUse } from '../enums/token-use.enum';
 
 @Injectable()
 export class RefreshTokenProvider {
@@ -30,14 +31,18 @@ export class RefreshTokenProvider {
   async execute(refreshTokenDto: RefreshTokenDto) {
     try {
       // Verify the refresh token
-      const payload = await this.jwtService.verifyAsync(
-        refreshTokenDto.refreshToken,
-        {
-          secret: this.jwtConfiguration.secret,
-          audience: this.jwtConfiguration.audience,
-          issuer: this.jwtConfiguration.issuer,
-        },
-      );
+      const payload = await this.jwtService.verifyAsync<{
+        id: number;
+        token_use?: TokenUse;
+      }>(refreshTokenDto.refreshToken, {
+        secret: this.jwtConfiguration.secretRefresh,
+        audience: this.jwtConfiguration.audience,
+        issuer: this.jwtConfiguration.issuer,
+      });
+
+      if (payload.token_use !== TokenUse.Refresh) {
+        throw new UnauthorizedException();
+      }
 
       // Get user from payload
       const user: User | undefined | null = await this.usersService.findById(

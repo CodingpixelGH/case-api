@@ -10,6 +10,7 @@ export default Joi.object({
   DATABASE_SYNC: Joi.bool().default(false),
   DATABASE_AUTOLOAD: Joi.bool().default(false),
   JWT_SECRET: Joi.string().required(),
+  JWT_SECRET_REFRESH: Joi.string(),
   JWT_SECRET_RESET_PASSWORD: Joi.string().required(),
   JWT_TOKEN_AUDIENCE: Joi.required(),
   JWT_TOKEN_ISSUER: Joi.string().required(),

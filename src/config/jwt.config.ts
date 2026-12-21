@@ -2,6 +2,7 @@ import { registerAs } from '@nestjs/config';
 
 export interface JwtConfig {
   secret: string;
+  secretRefresh: string;
   secretVerify: string;
   audience: string;
   issuer: string;
@@ -14,6 +15,12 @@ export default registerAs(
   'jwt',
   (): JwtConfig => ({
     secret: process.env.JWT_SECRET || 'super-secret',
+    // Falls back to JWT_SECRET (never a hardcoded default) so a deploy without
+    // JWT_SECRET_REFRESH still works; the token_use claim keeps the types apart.
+    secretRefresh:
+      process.env.JWT_SECRET_REFRESH ||
+      process.env.JWT_SECRET ||
+      'super-secret',
     secretVerify: process.env.JWT_SECRET_VERIFY || 'super-secret-verify',
     secretResetPassword:
       process.env.JWT_SECRET_RESET_PASSWORD || 'super-secret-reset-password',
