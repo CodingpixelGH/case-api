@@ -10,6 +10,7 @@ import jwtConfig from '../../config/jwt.config';
 import { Auth } from '../entities/auth.entity';
 import { ResetToken } from '../entities/reset-token.entity';
 import { ActiveUserData } from '@/common/interfaces/active-user-data.interface';
+import { TokenUse } from '../enums/token-use.enum';
 
 @Injectable()
 export class GenerateTokensProvider {
@@ -59,18 +60,19 @@ export class GenerateTokensProvider {
   public async generateLoginTokens(user: User) {
     const [accessToken, refreshToken] = await Promise.all([
       // Generate Access Token with Email
-      this.signToken<Partial<ActiveUserData>>(
+      this.signToken<Partial<ActiveUserData> & { token_use: TokenUse }>(
         user.id,
         this.jwtConfiguration.secret,
         this.jwtConfiguration.accessTokenTtl,
-        { email: user.email },
+        { email: user.email, token_use: TokenUse.Access },
       ),
 
       // Generate Refresh token without email
       this.signToken(
         user.id,
-        this.jwtConfiguration.secret,
+        this.jwtConfiguration.secretRefresh,
         this.jwtConfiguration.refreshTokenTtl,
+        { token_use: TokenUse.Refresh },
       ),
     ]);
     return {
